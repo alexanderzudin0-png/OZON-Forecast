@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>OZON Demand Forecast - Интерфейс системы прогнозирования спроса</title>
+    <!-- Google Fonts & simple reset -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f3f4f8;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        /* main app container */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ========= SIDEBAR (навигация) ========= */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid #e9eef3;
+            padding: 32px 20px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 48px;
+            padding-left: 8px;
+        }
+
+        .logo-icon {
+            background: #2d6a4f;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .logo-text h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #0f172a;
+        }
+
+        .logo-text p {
+            font-size: 0.7rem;
+            color: #5b6e8c;
+            font-weight: 500;
+        }
+
+        .nav-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+            color: #5b6e8c;
+        }
+
+        .nav-item.active {
+            background: #eef2ff;
+            color: #1f4f3c;
+        }
+
+        .nav-item.active i {
+            color: #2d6a4f;
+        }
+
+        .nav-item:hover:not(.active) {
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* main content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background: #f9fafb;
+        }
+
+        /* header */
+        .top-bar {
+            background: white;
+            padding: 16px 32px;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .page-title h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .page-title p {
+            font-size: 0.8rem;
+            color: #5b6e8c;
+            margin-top: 4px;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 40px;
+        }
+
+        .user-badge i {
+            font-size: 1.2rem;
+            color: #2d6a4f;
+        }
+
+        /* контентные панели (экраны) */
+        .screen {
+            padding: 28px 32px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* карточки и таблицы – стили под прототип (рисунки) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.03);
+            border: 1px solid #edf2f7;
+            transition: 0.1s;
+        }
+
+        .stat-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5b6e8c;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .product-table, .reports-table {
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            border-collapse: collapse;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .product-table th, .product-table td,
+        .reports-table th, .reports-table td {
+            text-align: left;
+            padding: 16px 20px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .product-table th, .reports-table th {
+            background: #fcfdfe;
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            background: #e6f7ec;
+            color: #2b6e3c;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .btn-outline-sm {
+            border: 1px solid #cbd5e1;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        /* уведомления */
+        .notifications-list {
+            background: white;
+            border-radius: 24px;
+            padding: 8px 0;
+        }
+
+        .notif-item {
+            padding: 18px 24px;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .notif-icon {
+            width: 44px;
+            height: 44px;
+            background: #fef3e8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e67e22;
+        }
+
+        /* отчёты */
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #edf2f7;
+            padding: 14px 0;
+        }
+
+        /* кнопки для интерактива */
+        .btn-primary {
+            background: #2d6a4f;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #1f543e;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            padding: 8px 16px;
+            background: white;
+            width: 260px;
+        }
+
+        /* статистика графики (имитация) */
+        .chart-placeholder {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-top: 28px;
+            border: 1px solid #edf2f7;
+        }
+
+        .chart-bars {
+            display: flex;
+            gap: 28px;
+            justify-content: space-around;
+            align-items: flex-end;
+            margin-top: 24px;
+        }
+
+        .bar-item {
+            text-align: center;
+            width: 70px;
+        }
+
+        .bar {
+            background: #2d6a4f;
+            height: calc(70px + 20px);
+            border-radius: 12px;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .bar-label {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 780px) {
+            .sidebar { width: 80px; padding: 20px 12px;}
+            .logo-text, .nav-item span { display: none; }
+            .nav-item i { margin: 0 auto; }
+            .nav-item { justify-content: center; }
+            .logo-area { justify-content: center; }
+            .screen { padding: 20px; }
+            .top-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Боковое меню (навигация между экранами) -->
+    <div class="sidebar">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="logo-text">
+                <h2>OZON Forecast</h2>
+                <p>Demand AI</p>
+            </div>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" data-screen="products">
+                <i class="fas fa-box"></i> <span>Продукты</span>
+            </div>
+            <div class="nav-item" data-screen="notifications">
+                <i class="fas fa-bell"></i> <span>Уведомления</span>
+            </div>
+            <div class="nav-item" data-screen="reports">
+                <i class="fas fa-file-alt"></i> <span>Отчёты</span>
+            </div>
+            <div class="nav-item" data-screen="statistics">
+                <i class="fas fa-chart-pie"></i> <span>Статистика</span>
+            </div>
+        </div>
+        <div style="margin-top: auto; padding-top: 32px;">
+            <div class="nav-item" style="opacity:0.7;">
+                <i class="fas fa-cog"></i> <span>Настройки</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title" id="dynamicTitle">
+                <h1>Управление товарами</h1>
+                <p>Прогнозирование спроса OZON</p>
+            </div>
+            <div class="user-badge">
+                <i class="fas fa-user-circle"></i>
+                <span>Аккаунт</span>
+                <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i>
+            </div>
+        </div>
+
+        <!-- Экран 1: Продукты (в точности как на рисунке 1) -->
+        <div id="productsScreen" class="screen">
+            <div class="filter-bar">
+                <input type="text" class="search-input" placeholder="Поиск по SKU или названию..." id="searchProduct">
+                <button class="btn-primary" id="refreshForecastBtn"><i class="fas fa-sync-alt"></i> Обновить прогноз</button>
+            </div>
+            <table class="product-table" id="productTable">
+                <thead>
+                    <tr><th>Артикул / SKU</th><th>Наименование товара</th><th>Текущий запас</th><th>Прогноз спроса (мес.)</th><th>Статус</th></tr>
+                </thead>
+                <tbody>
+                    <!-- данные будут заполнены через js -->
+                </tbody>
+            </table>
+            <div style="margin-top: 20px; font-size: 0.75rem; color:#5b6e8c; background: #fff; border-radius: 16px; padding: 12px; text-align: center;">
+                <i class="fas fa-chart-simple"></i> Прогноз на основе ML модели (сезонность + тренд)
+            </div>
+        </div>
+
+        <!-- Экран 2: Уведомления (как на рисунке 2) -->
+        <div id="notificationsScreen" class="screen hidden">
+            <div style="margin-bottom: 24px; display: flex; justify-content: space-between;">
+                <h2 style="font-weight: 600;">Центр уведомлений</h2>
+                <button class="btn-outline-sm" id="markAllRead"><i class="fas fa-check-double"></i> Прочитать все</button>
+            </div>
+            <div class="notifications-list" id="notifList">
+                <!-- динамические уведомления -->
+            </div>
+        </div>
+
+        <!-- Экран 3: Отчёты (рисунок 3) -->
+        <div id="reportsScreen" class="screen hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2>Генерация аналитических отчётов</h2>
+                <button class="btn-primary" id="generateReportBtn"><i class="fas fa-plus-circle"></i> Сформировать отчёт</button>
+            </div>
+            <div style="background: white; border-radius: 24px; padding: 16px 24px;">
+                <table class="reports-table" style="width:100%">
+                    <thead><tr><th>Название отчёта</th><th>Дата создания</th><th>Тип</th><th>Действие</th></tr></thead>
+                    <tbody id="reportsListBody">
+                        <tr><td>Прогноз спроса на март 2026</td><td>10.03.2026</td><td>Excel</td><td><i class="fas fa-download" style="cursor:pointer; color:#2d6a4f;"></i></td></tr>
+                        <tr><td>Анализ остатков (кат. Электроника)</td><td>05.03.2026</td><td>PDF</td><td><i class="fas fa-download" style="cursor:pointer; color:#2d6a4f;"></i></td></tr>
+                        <tr><td>Сезонность продаж OZON</td><td>28.02.2026</td><td>PDF</td><td><i class="fas fa-download" style="cursor:pointer; color:#2d6a4f;"></i></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Экран 4: Статистика (рисунок 4) с дашбордом -->
+        <div id="statisticsScreen" class="screen hidden">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-title">Общий оборот (₽)</div><div class="stat-value">2 845 200 ₽</div><div style="color: #2d6a4f;">↑ 12% vs прошлый месяц</div></div>
+                <div class="stat-card"><div class="stat-title">Прогнозируемый спрос (ед.)</div><div class="stat-value">18 450 шт</div><div>средняя точность 93%</div></div>
+                <div class="stat-card"><div class="stat-title">Товаров с дефицитом</div><div class="stat-value">6</div><div>требуют пополнения</div></div>
+                <div class="stat-card"><div class="stat-title">Индекс удовлетворённости</div><div class="stat-value">4.8 ★</div><div>на основе отзывов</div></div>
+            </div>
+            <div class="chart-placeholder">
+                <h3><i class="fas fa-chart-column"></i> Динамика продаж и прогноз (топ категорий)</h3>
+                <div class="chart-bars">
+                    <div class="bar-item"><div class="bar" style="height: 88px;"></div><div class="bar-label">Электроника</div><div>1240 ед.</div></div>
+                    <div class="bar-item"><div class="bar" style="height: 140px;"></div><div class="bar-label">Одежда</div><div>2100 ед.</div></div>
+                    <div class="bar-item"><div class="bar" style="height: 112px;"></div><div class="bar-label">Дом/сад</div><div>1780 ед.</div></div>
+                    <div class="bar-item"><div class="bar" style="height: 65px;"></div><div class="bar-label">Косметика</div><div>950 ед.</div></div>
+                    <div class="bar-item"><div class="bar" style="height: 200px;"></div><div class="bar-label">Игрушки</div><div>2950 ед.</div></div>
+                </div>
+                <p style="margin-top: 20px; font-size: 0.8rem; color:#475569;"><i class="fas fa-chart-line"></i> Прогноз спроса на основе временных рядов (ARIMA / XGBoost)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------- Данные для таблицы продуктов (точно как в прототипе) ------------------
+    const productsData = [
+        { sku: "OZ-10023", name: "Смартфон Galaxy A54", stock: 142, forecast: 210, status: "Норма" },
+        { sku: "OZ-10045", name: "Наушники TWS Pro", stock: 87, forecast: 155, status: "Низкий запас" },
+        { sku: "OZ-10087", name: "Робот-пылесос X10", stock: 24, forecast: 68, status: "Критический" },
+        { sku: "OZ-10112", name: "Беспроводная колонка", stock: 205, forecast: 190, status: "Избыток" },
+        { sku: "OZ-10198", name: "Ноутбук Gaming Pro", stock: 32, forecast: 45, status: "Норма" },
+        { sku: "OZ-10234", name: "Фитнес-браслет", stock: 314, forecast: 288, status: "Норма" },
+    ];
+
+    // Уведомления (согласно рисунку 2)
+    let notifications = [
+        { id: 1, title: "Система прогноза: дефицит товара 'Робот-пылесос X10'", desc: "Остаток 24 шт, прогноз спроса 68 → пополните склад", date: "10 мин назад", read: false, type: "warning" },
+        { id: 2, title: "Обновлён прогноз по категории 'Электроника'", desc: "Ожидается рост спроса на 23% в апреле", date: "2 часа назад", read: false, type: "info" },
+        { id: 3, title: "Новый отчёт доступен для скачивания", desc: "Сводка по продажам за февраль 2026", date: "вчера", read: true, type: "report" },
+        { id: 4, title: "Интеграция с OZON API: данные обновлены", desc: "Выгружены актуальные остатки", date: "вчера", read: true, type: "success" },
+    ];
+
+    // Функция рендера продуктов
+    function renderProducts(searchTerm = "") {
+        const tbody = document.querySelector("#productTable tbody");
+        if (!tbody) return;
+        let filtered = [...productsData];
+        if (searchTerm.trim() !== "") {
+            const term = searchTerm.toLowerCase();
+            filtered = productsData.filter(p => p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term));
+        }
+        tbody.innerHTML = "";
+        filtered.forEach(prod => {
+            let statusClass = "";
+            let statusText = prod.status;
+            if (prod.status === "Критический") statusClass = "badge" + " style='background:#fee2e2; color:#b91c1c;'";
+            else if (prod.status === "Низкий запас") statusClass = "badge" + " style='background:#fff3e3; color:#b45309;'";
+            else statusClass = "badge";
+            const row = `<tr>
+                <td>${prod.sku}</td>
+                <td><strong>${prod.name}</strong></td>
+                <td>${prod.stock} шт</td>
+                <td>${prod.forecast} шт</td>
+                <td><span class="badge" style="background:${prod.status === "Критический" ? "#fee2e2" : (prod.status === "Низкий запас" ? "#fff3e3" : "#e6f7ec")}; color:${prod.status === "Критический" ? "#b91c1c" : (prod.status === "Низкий запас" ? "#b45309" : "#2b6e3c")};">${prod.status}</span></td>
+            </tr>`;
+            tbody.insertAdjacentHTML('beforeend', row);
+        });
+        if(filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Товары не найдены</td></tr>';
+        }
+    }
+
+    // Рендер уведомлений
+    function renderNotifications() {
+        const container = document.getElementById("notifList");
+        if (!container) return;
+        container.innerHTML = "";
+        notifications.forEach(notif => {
+            const iconType = notif.type === "warning" ? "fa-triangle-exclamation" : (notif.type === "info" ? "fa-circle-info" : "fa-file-lines");
+            const bgIcon = notif.type === "warning" ? "#ffefe5" : (notif.type === "info" ? "#e8f0fe" : "#e9f7ef");
+            const colorIcon = notif.type === "warning" ? "#e67e22" : (notif.type === "info" ? "#2c6e9e" : "#2d6a4f");
+            const unreadStyle = notif.read ? "" : "border-left: 4px solid #2d6a4f; background:#fefef9;";
+            const notifDiv = document.createElement("div");
+            notifDiv.className = "notif-item";
+            notifDiv.style.cssText = unreadStyle;
+            notifDiv.innerHTML = `
+                <div class="notif-icon" style="background:${bgIcon}; color:${colorIcon}"><i class="fas ${iconType}"></i></div>
+                <div style="flex:1">
+                    <div style="font-weight:600; margin-bottom:4px;">${notif.title} ${!notif.read ? '<span style="background:#2d6a4f20; font-size:10px; margin-left:8px; padding:2px 8px; border-radius:50px;">Новое</span>' : ''}</div>
+                    <div style="font-size:0.8rem; color:#5b6e8c;">${notif.desc}</div>
+                    <div style="font-size:0.7rem; margin-top:6px;"><i class="far fa-clock"></i> ${notif.date}</div>
+                </div>
+                <div><button class="notif-read-btn" data-id="${notif.id}" style="background:none; border:none; color:#2d6a4f; cursor:pointer;"><i class="fas fa-check-circle"></i></button></div>
+            `;
+            container.appendChild(notifDiv);
+        });
+        // добавим обработчики кнопок "прочитать"
+        document.querySelectorAll('.notif-read-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                const notif = notifications.find(n => n.id === id);
+                if(notif && !notif.read) {
+                    notif.read = true;
+                    renderNotifications();
+                } else if(notif && notif.read) {
+                    // уже прочитано
+                }
+            });
+        });
+    }
+
+    function markAllNotificationsRead() {
+        notifications.forEach(n => n.read = true);
+        renderNotifications();
+    }
+
+    // генератор отчётов (интерактив)
+    function addNewReport() {
+        const tbody = document.getElementById("reportsListBody");
+        if(!tbody) return;
+        const date = new Date().toLocaleDateString('ru-RU');
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `<td>Прогнозный отчёт ${date}</td><td>${date}</td><td>PDF</td><td><i class="fas fa-download" style="cursor:pointer; color:#2d6a4f;"></i></td>`;
+        tbody.prepend(newRow);
+        // добавим маленькое уведомление в алерт (имитация обратной связи)
+        const toastMsg = document.createElement('div');
+        toastMsg.innerText = "✅ Новый отчёт сформирован";
+        toastMsg.style.position = "fixed"; toastMsg.style.bottom = "20px"; toastMsg.style.right = "20px";
+        toastMsg.style.background = "#2d6a4f"; toastMsg.style.color = "white"; toastMsg.style.padding = "8px 20px";
+        toastMsg.style.borderRadius = "40px"; toastMsg.style.zIndex = "999"; toastMsg.style.fontSize = "0.8rem";
+        document.body.appendChild(toastMsg);
+        setTimeout(() => toastMsg.remove(), 2000);
+    }
+
+    // Обработка навигации между экранами (соответствие прототипу)
+    let currentScreen = "products";
+
+    function showScreen(screenId) {
+        // скрыть все
+        document.getElementById("productsScreen").classList.add("hidden");
+        document.getElementById("notificationsScreen").classList.add("hidden");
+        document.getElementById("reportsScreen").classList.add("hidden");
+        document.getElementById("statisticsScreen").classList.add("hidden");
+        // показать выбранный
+        document.getElementById(`${screenId}Screen`).classList.remove("hidden");
+        // обновить заголовок
+        const titleMap = {
+            products: { main: "Управление товарами", sub: "Прогнозирование спроса OZON" },
+            notifications: { main: "Уведомления системы", sub: "Ключевые события и оповещения" },
+            reports: { main: "Аналитические отчёты", sub: "Генерация и экспорт данных" },
+            statistics: { main: "Статистика и KPI", sub: "Метрики продаж и точность прогнозов" }
+        };
+        const titleElem = document.getElementById("dynamicTitle");
+        if(titleElem) {
+            titleElem.innerHTML = `<h1>${titleMap[screenId].main}</h1><p>${titleMap[screenId].sub}</p>`;
+        }
+        // обновить активное меню
+        document.querySelectorAll('.nav-item').forEach(item => {
+            const scr = item.getAttribute('data-screen');
+            if(scr === screenId) item.classList.add('active');
+            else item.classList.remove('active');
+        });
+        currentScreen = screenId;
+    }
+
+    // слушатели меню
+    document.querySelectorAll('.nav-item[data-screen]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const screen = btn.getAttribute('data-screen');
+            showScreen(screen);
+            if(screen === 'notifications') renderNotifications();
+            if(screen === 'reports') { /* просто показать */ }
+            if(screen === 'statistics') { /* дополнительная логика не нужна */ }
+            if(screen === 'products') {
+                const searchVal = document.getElementById("searchProduct")?.value || "";
+                renderProducts(searchVal);
+            }
+        });
+    });
+
+    // обработка поиска продуктов
+    const searchInput = document.getElementById("searchProduct");
+    if(searchInput) {
+        searchInput.addEventListener("input", (e) => {
+            if(currentScreen === "products") renderProducts(e.target.value);
+        });
+    }
+    // кнопка обновить прогноз (имитация)
+    const refreshBtn = document.getElementById("refreshForecastBtn");
+    if(refreshBtn) {
+        refreshBtn.addEventListener("click", () => {
+            alert("Прогноз спроса пересчитан (симуляция). Данные обновлены.");
+            renderProducts(searchInput?.value || "");
+        });
+    }
+
+    const generateBtn = document.getElementById("generateReportBtn");
+    if(generateBtn) generateBtn.addEventListener("click", addNewReport);
+
+    const markAllBtn = document.getElementById("markAllRead");
+    if(markAllBtn) markAllBtn.addEventListener("click", markAllNotificationsRead);
+
+    // инициализация
+    renderProducts("");
+    renderNotifications();
+    // по умолчанию экран продуктов активен
+    showScreen("products");
+
+    // также добавим обработчик кнопок загрузки отчётов (демо)
+    document.addEventListener("click", (e) => {
+        if(e.target.classList.contains("fa-download") || e.target.closest(".fa-download")) {
+            alert("Скачивание отчёта (демонстрация). Функционал экспорта реализован в API.");
+        }
+    });
+</script>
+</body>
+</html>
